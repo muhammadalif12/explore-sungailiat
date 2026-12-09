@@ -5,9 +5,11 @@ import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import {
-  ArrowRight, BarChart3, CalendarDays, ChevronRight, CircleDollarSign, Compass,
-  GalleryHorizontalEnd, LogIn, LogOut, MapPin, Menu, Search, Star, UserRound,
-  Users, X, Waves, Building2, Landmark, Palette, TreePine, Utensils, Settings
+  ArrowRight, BarChart3, CalendarDays, ChevronRight,
+  CircleDollarSign, Compass, GalleryHorizontalEnd,
+  LogIn, LogOut, MapPin, Menu, Search, Star, UserRound,
+  Users, X, Waves, Building2, Landmark,
+  TreePine, Utensils, Settings, BookOpen, Church, Palette
 } from 'lucide-react'
 
 const api = axios.create({ baseURL: '/api' })
@@ -24,12 +26,39 @@ const fallbackImages = [
 ]
 
 function categoryIcon(name) {
-  if (name?.includes('Pantai')) return <Waves size={18}/>
-  if (name?.includes('Alam')) return <TreePine size={18}/>
-  if (name?.includes('Sejarah')) return <Landmark size={18}/>
-  if (name?.includes('Kuliner')) return <Utensils size={18}/>
-  if (name?.includes('Buatan')) return <Building2 size={18}/>
-  return <Palette size={18}/>
+  if (name?.includes('Pantai'))
+    return <Waves size={27} strokeWidth={1.8}/>
+
+  if (name?.includes('Alam'))
+    return <TreePine size={27} strokeWidth={1.8}/>
+
+  if (name?.includes('Sejarah'))
+    return <Landmark size={27} strokeWidth={1.8}/>
+
+  if (name?.includes('Kuliner'))
+    return <Utensils size={27} strokeWidth={1.8}/>
+
+  if (name?.includes('Buatan'))
+    return <Building2 size={27} strokeWidth={1.8}/>
+
+  if (name?.includes('Edukasi'))
+    return <BookOpen size={27} strokeWidth={1.8}/>
+
+  if (name?.includes('Religi'))
+    return <Church size={27} strokeWidth={1.8}/>
+
+  return <Palette size={27}/>
+}
+
+function categoryClass(name) {
+  if (name?.includes('Pantai')) return 'pantai'
+  if (name?.includes('Alam')) return 'alam'
+  if (name?.includes('Sejarah')) return 'sejarah'
+  if (name?.includes('Kuliner')) return 'kuliner'
+  if (name?.includes('Buatan')) return 'buatan'
+  if (name?.includes('Edukasi')) return 'edukasi'
+  if (name?.includes('Religi')) return 'religi'
+  return 'lainnya'
 }
 
 function Navbar() {
@@ -76,7 +105,9 @@ function Home() {
   return <>
     <section className="hero-section"><div className="hero-overlay"/><div className="hero-content"><span className="hero-label"><MapPin size={16}/> Kepulauan Bangka Belitung</span><h1>Jelajahi Keindahan<br/><em>Wisata Sungailiat</em></h1><p>Temukan pesona pantai, alam, sejarah, dan budaya melalui pengalaman wisata yang autentik di Kabupaten Bangka.</p><div className="hero-actions"><Link className="btn-primary" to="/wisata">Jelajahi Wisata <ArrowRight size={18}/></Link><Link className="btn-glass" to="/peta"><MapPin size={18}/> Lihat Peta</Link></div></div></section>
     <section className="content"><SectionTitle eyebrow="DESTINASI PILIHAN" title="Tempat terbaik untuk dikunjungi"/><div className="card-grid">{wisata.slice(0,6).map(w=><DestinationCard key={w.wisata_id} item={w}/>)}</div></section>
-    <section className="content category-section"><SectionTitle eyebrow="JELAJAHI BERDASARKAN" title="Kategori Wisata"/><div className="category-grid">{kategori.map(k=><Link to={`/wisata?kategori=${k.kategori_id}`} className="category-card" key={k.kategori_id}><span>{categoryIcon(k.nama_kategori)}</span><b>{k.nama_kategori}</b><small>{k.jumlah_wisata} destinasi</small><ChevronRight size={18}/></Link>)}</div></section>
+    <section className="content category-section"><SectionTitle eyebrow="JELAJAHI BERDASARKAN" title="Kategori Wisata"/><div className="category-grid">{kategori.map(k=><Link to={`/wisata?kategori=${k.kategori_id}`} className="category-card" key={k.kategori_id}><span className={`category-icon ${categoryClass(k.nama_kategori)}`}>
+  {categoryIcon(k.nama_kategori)}
+</span><b>{k.nama_kategori}</b><small>{k.jumlah_wisata} destinasi</small><ChevronRight size={18}/></Link>)}</div></section>
   </>
 }
 
@@ -86,7 +117,41 @@ function WisataList() {
   useEffect(()=>{api.get('/kategori').then(r=>setKategori(r.data));},[])
   useEffect(()=>{api.get('/wisata',{params:{q:kategori&&'','kategori':filter,sort}}).then(r=>setItems(r.data))},[filter,sort])
   function search(e){e.preventDefault();api.get('/wisata',{params:{q, kategori:filter, sort}}).then(r=>setItems(r.data))}
-  return <main className="page"><div className="page-heading"><span>Eksplorasi Sungailiat</span><h1>Destinasi Wisata</h1></div><div className="content page-content">
+  
+return <main className="page">
+  <div className="page-heading">
+    <span>Eksplorasi Sungailiat</span>
+    <h1>Destinasi Wisata</h1>
+  </div>
+
+  <section className="wisata-stats">
+    <article>
+      <span className="stats-icon">🏝️</span>
+      <div>
+        <b>{items.length}</b>
+        <small>Hasil ditemukan</small>
+      </div>
+    </article>
+
+    <article>
+      <span className="stats-icon">🧭</span>
+      <div>
+        <b>{kategori.length}</b>
+        <small>Kategori wisata</small>
+      </div>
+    </article>
+
+    <article>
+      <span className="stats-icon">📍</span>
+      <div>
+        <b>Sungailiat</b>
+        <small>Wilayah eksplorasi</small>
+      </div>
+    </article>
+  </section>
+
+  <div className="content page-content">
+
     <form className="toolbar" onSubmit={search}><label className="search-box"><Search size={18}/><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Cari destinasi wisata..."/></label><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="">Semua kategori</option>{kategori.map(k=><option key={k.kategori_id} value={k.kategori_id}>{k.nama_kategori}</option>)}</select><select value={sort} onChange={e=>setSort(e.target.value)}><option value="nama">Urutkan: Nama</option><option value="rating">Rating tertinggi</option><option value="terbaru">Terbaru</option><option value="termurah">Harga termurah</option></select></form>
     <p className="result-count">{items.length} destinasi ditemukan</p><div className="card-grid">{items.map(w=><DestinationCard key={w.wisata_id} item={w}/>)}</div>
   </div></main>
@@ -125,7 +190,11 @@ function Login() {
 function Admin() {
   const user=JSON.parse(localStorage.getItem('user')||'null')
   const [stats,setStats]=useState(null); const [wisata,setWisata]=useState([]); const [tab,setTab]=useState('ringkas')
-  useEffect(()=>{api.get('/dashboard/stats').then(r=>setStats(r.data)).catch(()=>{});api.get('/wisata').then(r=>setWisata(r.data)).catch(()=>{})},[])
+  useEffect(()=>{
+  api.get('/dashboard/stats').then(r=>setStats(r.data)).catch(()=>{});
+  api.get('/wisata').then(r=>setWisata(r.data)).catch(()=>{});
+  api.get('/ulasan').then(r=>setUlasan(r.data)).catch(()=>{});
+},[]);
   async function remove(id){if(confirm('Hapus destinasi ini?')){await api.delete(`/wisata/${id}`);setWisata(wisata.filter(w=>w.wisata_id!==id))}}
   if(user?.role!=='ADMIN')return <Navigate to="/login"/>
   return <main className="admin-layout"><aside className="admin-sidebar"><div className="admin-user"><div>{user.nama[0]}</div><span><b>{user.nama}</b><small>Administrator</small></span></div><button className={tab==='ringkas'?'active':''} onClick={()=>setTab('ringkas')}><BarChart3/>Ringkasan</button><button className={tab==='wisata'?'active':''} onClick={()=>setTab('wisata')}><MapPin/>Destinasi Wisata</button><button className={tab==='ulasan'?'active':''} onClick={()=>setTab('ulasan')}><Star/>Ulasan</button><Link to="/"><Compass/>Lihat Situs</Link></aside><section className="admin-main"><div className="admin-title"><div><span>Dashboard administrator</span><h1>Selamat datang, {user.nama}</h1></div></div>{tab==='ringkas'?<>{stats&&<div className="stats-grid">{[[stats.total_wisata,'Destinasi',MapPin],[stats.total_kategori,'Kategori',Palette],[stats.total_fasilitas,'Fasilitas',Settings],[stats.total_pengguna,'Pengguna',Users],[stats.total_ulasan,'Ulasan',Star],[stats.total_galeri,'Galeri',GalleryHorizontalEnd]].map(([n,label,Icon])=><article key={label}><span><Icon/></span><div><b>{n}</b><small>{label}</small></div></article>)}</div>}<div className="chart-card"><h3>Wisata berdasarkan kategori</h3>{stats?.kategori.map(k=><div className="bar-row" key={k.nama_kategori}><span>{k.nama_kategori}</span><div><i style={{width:`${Math.max(8,k.jumlah/stats.total_wisata*100)}%`}}/></div><b>{k.jumlah}</b></div>)}</div></>:<div className="table-card"><div className="table-head"><h3>Kelola Destinasi</h3><span>{wisata.length} data</span></div><div className="table-scroll"><table><thead><tr><th>Nama</th><th>Kategori</th><th>Koordinat</th><th>Harga</th><th>Aksi</th></tr></thead><tbody>{wisata.map(w=><tr key={w.wisata_id}><td><b>{w.nama_wisata}</b></td><td>{w.nama_kategori}</td><td>{w.latitude||'-'}, {w.longitude||'-'}</td><td>Rp {Number(w.harga_tiket).toLocaleString('id-ID')}</td><td><Link to={`/wisata/${w.wisata_id}`}>Lihat</Link><button className="delete-btn" onClick={()=>remove(w.wisata_id)}>Hapus</button></td></tr>)}</tbody></table></div></div>}</section></main>
